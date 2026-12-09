@@ -1,0 +1,18 @@
+#TAG,NAME IN REPO (or git url),PURPOSE (should be a verb phrase to sound right while installing)
+,neovim,"Fork of Vim aiming to improve user experience, plugins and GUIs"
+,nftables,Netfilter nftables userspace tools
+,runit-nftables,Restore nftables rules on boot
+,seatd,Minimal seat management daemon
+,mesa,Open source implementation of OpenGL and Vulkan
+,mesa-dri,Mesa DRI drivers
+,turnstile,Independent session/login tracker and user service manager
+,foot,"Fast, lightweight and minimalistic Wayland terminal emulator"
+,dbus,Message bus system
+,NetworkManager,Network Management daemon
+,pipewire,Server and user space API to deal with multimedia pipelines
+,apparmor,Mandatory access control to restrict programs
+,libapparmor,Mandatory access control to restrict programs - Library
+,socklog-void,Small and secure syslogd replacement for use with runit
+,gnome-keyring,GNOME password and secret manager
+,tlp,Advanced power management tool for Linux
+,tlp-pd,TLP Profiles Daemon

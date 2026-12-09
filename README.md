@@ -1,2 +1,2 @@
 # JDMS
-Just deploy my sh't
+Just deploy my stuff
