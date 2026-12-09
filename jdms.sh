@@ -4,8 +4,8 @@
 # heavily inspired by Luke Smith <luke@lukesmith.xyz>
 # License: GNU GPLv3
 
-dotfilesrepo="https://github.com/lukesmithxyz/voidrice.git"
-progsfile="https://raw.githubusercontent.com/LukeSmithxyz/JDMS/master/static/progs.csv"
+dotfilesrepo="git@github.com:qmkadz/voidrice.git"
+progsfile="git@github.com:qmkadz/JDMS.git"
 repobranch="master"
 export TERM=ansi
 
@@ -97,6 +97,38 @@ installationloop() {
 	done </tmp/progs.csv
 }
 
+putgitrepo() {
+	# Downloads a gitrepo $1 and places the files in $2 only overwriting conflicts
+	whiptail --infobox "Downloading and installing config files..." 7 60
+	[ -z "$3" ] && branch="master" || branch="$repobranch"
+	dir=$(mktemp -d)
+	[ ! -d "$2" ] && mkdir -p "$2"
+	chown "$name":wheel "$dir" "$2"
+	sudo -u "$name" git -C "$repodir" clone --depth 1 \
+		--single-branch --no-tags -q --recursive -b "$branch" \
+		--recurse-submodules "$1" "$dir"
+	sudo -u "$name" cp -rfT "$dir" "$2"
+}
+
+# variant if you do use github cli
+putghclirepo() {
+	# Downloads a gitrepo $1 and places the files in $2 only overwriting conflicts
+	whiptail --infobox "Downloading and installing config files..." 7 60
+	[ -z "$3" ] && branch="master" || branch="$repobranch"
+	dir=$(mktemp -d)
+	[ ! -d "$2" ] && mkdir -p "$2"
+	chown "$name":wheel "$dir" "$2"
+	sudo -u "$name" gh repo clone "$1" "$dir" -- \
+		--depth 1 --single-branch --no-tags -q \
+		--recurse-submodules -b "$branch"
+	sudo -u "$name" cp -rfT "$dir" "$2"
+}
+
+finalize() {
+	whiptail --title "All done!" \
+		--msgbox "Congrats! Provided there were no hidden errors, the script completed successfully and all the programs and configuration files should be in place.\\n\\n.t anon" 13 80
+}
+
 ### THE ACTUAL SCRIPT ###
 
 ### This is how everything happens in an intuitive format and order.
@@ -143,12 +175,16 @@ sed -i "s/-j2/-j$(nproc)/;/^#MAKEFLAGS/s/^#//" /etc/makepkg.conf
 # and all build dependencies are installed.
 installationloop
 
-# crazy paranoid mode activated
+# Schizo-paranoid mode activated
 sudo truncate -s 0 /etc/securetty
+
+cp /etc/default/grub /etc/default/grub.bak
+grep -q 'apparmor=1' /etc/default/grub || 
+	sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ apparmor=1 security=apparmor"/' /etc/default/grub
 
 # Install the dotfiles in the user's home directory, but remove .git dir and
 # other unnecessary files.
-putgitrepo "$dotfilesrepo" "/home/$name" "$repobranch"
+putghclirepo "$dotfilesrepo" "/home/$name" "$repobranch"
 # rm -rf "/home/$name/.git/" "/home/$name/README.md" "/home/$name/LICENSE" "/home/$name/FUNDING.yml"
 rm -rf "/home/$name/README.md" "/home/$name/LICENSE" "/home/$name/FUNDING.yml"
 
