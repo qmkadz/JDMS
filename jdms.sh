@@ -4,6 +4,8 @@
 # heavily inspired by Luke Smith <luke@lukesmith.xyz>
 # License: GNU GPLv3
 
+### OPTIONS AND VARIABLES ###
+
 dotfilesrepo="git@github.com:qmkadz/voidrice.git"
 progsfile="git@github.com:qmkadz/JDMS.git"
 repobranch="master"

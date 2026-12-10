@@ -12,6 +12,9 @@ xbps-install -Su
 xbps-install dbus
 ln -s /etc/sv/dbus /var/service
 
+xbps-install polkit
+
+
 # https://docs.voidlinux.org/config/network/networkmanager.html
 xbps-install NetworkManager
 # disable other network services
@@ -93,7 +96,9 @@ xbps-install noto-fonts-ttf noto-fonts-cjk noto-fonts-emoji nerd-fonts
 xbps-install xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr
 
 # COMPOSITOR
-xbps-install mangowc
+xbps-install xorg-server-xwayland mangowc
 
 # TERMINAL
 xbps-install foot
+
+xbps-install neovim
