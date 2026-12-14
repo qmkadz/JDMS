@@ -1,18 +1,22 @@
 #TAG,NAME IN REPO (or git url),PURPOSE (should be a verb phrase to sound right while installing)
-,dbus,Message bus system
-,polkit,Authorization Toolkit
-,NetworkManager,Network Management daemon
 ,apparmor,Mandatory access control to restrict programs
-,tlp,Advanced power management tool for Linux
-,seatd,seat management daemon
-,turnstile,Independent session/login tracker and user service manager
+,dbus,Message bus system
+,foot,"Fast, lightweight and minimalistic Wayland terminal emulator"
 ,mesa-dri,Mesa DRI drivers
-,void-repo-nonfree,Void Linux drop-in file for the nonfree repository
-,xorg-server-xwayland,Nested X server that runs as a wayland client
-,noto-fonts-ttf,Google Noto TTF Fonts
+,NetworkManager,Network Management daemon
+,neovim,"Fork of Vim aiming to improve user experience, plugins and GUIs"
+,nerd-fonts,Iconic font aggregator collection
 ,noto-fonts-cjk,Google Noto CJK fonts (meta package)
 ,noto-fonts-emoji,Google Noto Emoji Fonts
-,nerd-fonts,Iconic font aggregator collection
+,noto-fonts-ttf,Google Noto TTF Fonts
 ,pipewire,Server and user space API to deal with multimedia pipelines
-,foot,"Fast, lightweight and minimalistic Wayland terminal emulator"
-,neovim,"Fork of Vim aiming to improve user experience, plugins and GUIs"
+,polkit,Authorization Toolkit
+,ripgrep,Fast search tool inspired by ag and grep
+,seatd,seat management daemon
+,tlp,Advanced power management tool for Linux
+,turnstile,Independent session/login tracker and user service manager
+L,umbriel,"Wayland compositor with scrolling, dwindle, master and stacking layouts"
+,void-repo-nonfree,Void Linux drop-in file for the nonfree repository
+,wl-clipboard,Wayland clipboard utilities
+L,xdg-desktop-portal-umbriel,XDG Desktop Portal for Umbriel
+,xorg-server-xwayland,Nested X server that runs as a wayland client

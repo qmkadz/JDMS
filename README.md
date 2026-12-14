@@ -14,3 +14,4 @@ Just deploy my stuff
 - [x] Replace the base shell with zsh
 - [x] Make dash the default shebang shell symlink
 - [x] Remove full sudo for everyone after installing
+- [ ] Install some unavailable packages from local (a usb or a repo to add ?)
