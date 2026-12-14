@@ -7,8 +7,8 @@
 ### OPTIONS AND VARIABLES ###
 
 dotfilesrepo="git@github.com:qmkadz/voidrice.git"
-progsfile="https://raw.githubusercontent.com/qmkadz/JDMS/refs/heads/main/progs.csv"
-repobranch="main"
+progsfile="https://raw.githubusercontent.com/qmkadz/JDMS/refs/heads/master/progs.csv"
+repobranch="master"
 export TERM=ansi
 
 ### FUNCTIONS ###
@@ -184,10 +184,19 @@ echo "Defaults editor=/usr/bin/nvim" >/etc/sudoers.d/02-jdms-visudo-editor
 # echo "kernel.dmesg_restrict = 0" > /etc/sysctl.d/dmesg.conf
 
 # Security
-## Set apparmor in the kernel
+whiptail --title "JDMS Installation" \
+	--infobox "Pushing security parameters so you don't feel naked" 8 70
+## Kernel parameters
+### Set apparmor in the kernel
 cp /etc/default/grub /etc/default/grub.bak
 grep -q 'apparmor=1' /etc/default/grub || 
 	sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ apparmor=1 security=apparmor"/' /etc/default/grub
+
+### Protect yourself against DMA
+### https://en.wikipedia.org/wiki/DMA_attack
+### https://mjg59.dreamwidth.org/54433.html
+grep -q 'intel_iommu=on amd_iommu=on efi=disable_early_pci_dma' /etc/default/grub || 
+	sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ intel_iommu=on amd_iommu=on efi=disable_early_pci_dma"/' /etc/default/grub
 
 update-grub
 
@@ -214,23 +223,20 @@ echo "b08dfa6083e7567a1921a715000001fb" > /var/lib/dbus/machine-id
 chmod 700 /boot /usr/src /lib/modules /usr/lib/modules
 
 # Kernel modules modifications
-# Disable core dumps to avoid leaking
-# sensitive information, such as passwords and encryption keys
 mkdir -p /etc/sysctl.d/
+
+## Disable core dumps to avoid leaking
+## sensitive information, such as passwords and encryption keys
 echo "kernel.core_pattern=|/bin/false" > /etc/sysctl.d/00-disable-core-dumps.conf
+
+## Swap at last
 echo "vm.swappiness=1" > /etc/sysctl.d/10-swap-at-last.conf
-echo "net.ipv6.conf.all.use_tempaddr=2\nnet.ipv6.conf.default.use_tempaddr=2" > /etc/sysctl.d/20-random-ipv6.conf
 
-# Protect yourself against DMA
-# https://en.wikipedia.org/wiki/DMA_attack
-# https://mjg59.dreamwidth.org/54433.html
-grep -q 'intel_iommu=on amd_iommu=on efi=disable_early_pci_dma' /etc/default/grub || 
-	sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ intel_iommu=on amd_iommu=on efi=disable_early_pci_dma"/' /etc/default/grub
-
+## randomize ipv6
+echo -e "net.ipv6.conf.all.use_tempaddr=2\nnet.ipv6.conf.default.use_tempaddr=2" > /etc/sysctl.d/20-random-ipv6.conf
 
 # Cleanup
 rm -f /etc/sudoers.d/jdms-temp
-date >> finished
 
 # Last message! Install complete!
 finalize

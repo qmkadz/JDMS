@@ -7,7 +7,7 @@ Just deploy my stuff
 - [x] install the bare minimum to work
 - [x] Create the user and home folder
 - [x] Add full sudo for everyone while installing
-- [ ] Make the base modifications security wise
+- [x] Make the base modifications security wise
 - [x] use all cores to compile
 - [x] install all the pkgs needed
 - [x] Clone the dotfiles and place them
