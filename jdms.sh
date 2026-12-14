@@ -141,6 +141,7 @@ done
 
 whiptail --title "JDMS Installation" \
 	--infobox "Synchronizing system time to ensure successful and secure installation of software..." 8 70
+ln -s /etc/sv/ntpd /var/service
 ntpd -q -g >/dev/null 2>&1
 
 adduserandpass || error "Error adding username and/or password."
