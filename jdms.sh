@@ -8,7 +8,7 @@
 
 dotfilesrepo="git@github.com:qmkadz/voidrice.git"
 progsfile="https://raw.githubusercontent.com/qmkadz/JDMS/refs/heads/main/progs.csv"
-repobranch="master"
+repobranch="main"
 export TERM=ansi
 
 ### FUNCTIONS ###
@@ -77,7 +77,7 @@ adduserandpass() {
 
 maininstall() {
 	# Installs all needed programs from main repo.
-	whiptail --title "JDMS Installation" --infobox "Installing \`$1\` ($n of $total).\\n$2" 9 70
+	whiptail --title "JDMS Installation" --infobox "Installing \`$1\` ($n of $total).\\n\\n$2" 9 70
 	installpkg "$1"
 }
 
@@ -113,7 +113,7 @@ putgitrepo() {
 
 finalize() {
 	whiptail --title "All done" \
-		--msgbox "Provided there were no hidden errors, the script completed successfully and all the programs and configuration files should be in place.\\n\\n anon" 13 80
+		--msgbox "Provided there were no hidden errors, the script completed successfully and all the programs and configuration files should be in place.\\n\\n- anon" 13 80
 }
 
 ### THE ACTUAL SCRIPT ###
