@@ -183,6 +183,13 @@ echo "Defaults editor=/usr/bin/nvim" >/etc/sudoers.d/02-jdms-visudo-editor
 # mkdir -p /etc/sysctl.d
 # echo "kernel.dmesg_restrict = 0" > /etc/sysctl.d/dmesg.conf
 
+# set apparmor in the kernel
+cp /etc/default/grub /etc/default/grub.bak
+grep -q 'apparmor=1' /etc/default/grub || 
+	sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ apparmor=1 security=apparmor"/' /etc/default/grub
+
+update-grub
+
 # Cleanup
 rm -f /etc/sudoers.d/jdms-temp
 date >> finished
