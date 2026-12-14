@@ -77,7 +77,7 @@ adduserandpass() {
 
 maininstall() {
 	# Installs all needed programs from main repo.
-	whiptail --title "JDMS Installation" --infobox "Installing \`$1\` ($n of $total). $1 $2" 9 70
+	whiptail --title "JDMS Installation" --infobox "Installing \`$1\` ($n of $total).\\n$2" 9 70
 	installpkg "$1"
 }
 
@@ -98,9 +98,22 @@ installationloop() {
 	done </tmp/progs.csv
 }
 
+putgitrepo() {
+	# Downloads a gitrepo $1 and places the files in $2 only overwriting conflicts
+	whiptail --infobox "Downloading and installing config files..." 7 60
+	[ -z "$3" ] && branch="master" || branch="$repobranch"
+	dir=$(mktemp -d)
+	[ ! -d "$2" ] && mkdir -p "$2"
+	chown "$name":wheel "$dir" "$2"
+	sudo -u "$name" git -C "$repodir" clone --depth 1 \
+		--single-branch --no-tags -q --recursive -b "$branch" \
+		--recurse-submodules "$1" "$dir"
+	sudo -u "$name" cp -rfT "$dir" "$2"
+}
+
 finalize() {
 	whiptail --title "All done" \
-		--msgbox "Provided there were no hidden errors, the script completed successfully and all the programs and configuration files should be in place.\\n\\n.t anon" 13 80
+		--msgbox "Provided there were no hidden errors, the script completed successfully and all the programs and configuration files should be in place.\\n\\n anon" 13 80
 }
 
 ### THE ACTUAL SCRIPT ###
@@ -147,8 +160,31 @@ sed -i "s/-j2/-j$(nproc)/;/^#MAKEFLAGS/s/^#//" /etc/makepkg.conf
 # and all build dependencies are installed.
 installationloop
 
+# Install the dotfiles in the user's home directory, but remove .git dir and
+# other unnecessary files.
+putgitrepo "$dotfilesrepo" "/home/$name" "$repobranch"
+rm -rf "/home/$name/README.md" "/home/$name/LICENSE" "/home/$name/FUNDING.yml"
+
+# Make zsh the default shell for the user.
+chsh -s /bin/zsh "$name" >/dev/null 2>&1
+sudo -u "$name" mkdir -p "/home/$name/.cache/zsh/"
+sudo -u "$name" mkdir -p "/home/$name/.local/share/abook/"
+sudo -u "$name" mkdir -p "/home/$name/.config/mpd/playlists/"
+
+# Make dash the default #!/bin/sh symlink.
+ln -sfT /bin/dash /bin/sh >/dev/null 2>&1
+
+# Allow wheel users to sudo with password and allow several system commands
+# (like `shutdown` to run without password).
+echo "%wheel ALL=(ALL:ALL) ALL" >/etc/sudoers.d/00-jdms-wheel-can-sudo
+echo "%wheel ALL=(ALL:ALL) NOPASSWD: /usr/bin/shutdown,/usr/bin/reboot,/usr/bin/poweroff suspend,/usr/bin/nmtui,/usr/bin/mount,/usr/bin/umount,/usr/bin/xbps-install -Syu" >/etc/sudoers.d/01-jdms-cmds-without-password
+echo "Defaults editor=/usr/bin/nvim" >/etc/sudoers.d/02-jdms-visudo-editor
+# mkdir -p /etc/sysctl.d
+# echo "kernel.dmesg_restrict = 0" > /etc/sysctl.d/dmesg.conf
+
 # Cleanup
 rm -f /etc/sudoers.d/jdms-temp
+date >> finished
 
 # Last message! Install complete!
 finalize
