@@ -67,7 +67,7 @@ adduserandpass() {
 	# Adds user `$name` with password $pass1.
 	whiptail --infobox "Adding user \"$name\"..." 7 50
 	useradd -m -g wheel -s /bin/zsh "$name" >/dev/null 2>&1 ||
-		usermod -a -G wheel "$name" && mkdir -p /home/"$name" && chown "$name":wheel /home/"$name" && chmod 700 /home/"$name"/
+		usermod -a -G wheel "$name" && mkdir -p /home/"$name" && chown "$name":wheel /home/"$name" && chmod 700 /home/"$name"
 	export repodir="/home/$name/.local/src"
 	mkdir -p "$repodir"
 	chown -R "$name":wheel "$(dirname "$repodir")"
@@ -91,7 +91,7 @@ preinstallmsg || error "User exited."
 
 ### The rest of the script requires no user input.
 
-for x in curl ca-certificates base-devel git ntp zsh dash; do
+for x in curl base-devel git ntp zsh dash; do
 	whiptail --title "JDMS Installation" \
 		--infobox "Installing \`$x\` which is required to install and configure other programs." 8 70
 	installpkg "$x"

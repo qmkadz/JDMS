@@ -1,6 +1,5 @@
 # replace the $USER to not take root into account
 
-
 #void-installer
 
 sudo su
@@ -96,7 +95,8 @@ xbps-install noto-fonts-ttf noto-fonts-cjk noto-fonts-emoji nerd-fonts
 xbps-install xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr
 
 # COMPOSITOR
-xbps-install xorg-server-xwayland mangowc
+## REDO WITH UMBRIEL
+# xbps-install xorg-server-xwayland mangowc
 
 # PIPEWIRE SOUND SETUP
 usermod -aG audio $USER

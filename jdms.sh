@@ -1,20 +1,20 @@
 #!/bin/sh
 
 # Just Deploy My Stuff (JDMS)
-# heavily inspired by Luke Smith <luke@lukesmith.xyz>
+# !!! more than heavily inspired !!! by Luke Smith <luke@lukesmith.xyz>
 # License: GNU GPLv3
 
 ### OPTIONS AND VARIABLES ###
 
 dotfilesrepo="git@github.com:qmkadz/voidrice.git"
-progsfile="git@github.com:qmkadz/JDMS.git"
+progsfile="https://raw.githubusercontent.com/qmkadz/JDMS/refs/heads/main/progs.csv"
 repobranch="master"
 export TERM=ansi
 
 ### FUNCTIONS ###
 
 installpkg() {
-	xbps-install -S "$1" >/dev/null 2>&1
+	xbps-install -Sy "$1" >/dev/null 2>&1
 }
 
 error() {
@@ -24,8 +24,8 @@ error() {
 }
 
 welcomemsg() {
-	whiptail --title "Welcome!" \
-		--msgbox "Welcome to JDMS!\\n\\nThis script will automatically install a partially-featured Linux desktop ? Which I use as my main machine(s).\\n\\n-anon" 10 60
+	whiptail --title "Welcome" \
+		--msgbox "This script will automatically install a non functional partially-featured Linux base ?\\n\\n-anon" 10 60
 
 	whiptail --title "Important Note!" --yes-button "All ready!" \
 		--no-button "Return..." \
@@ -55,9 +55,9 @@ usercheck() {
 }
 
 preinstallmsg() {
-	whiptail --title "Let's get this party started!" --yes-button "Let's go!" \
-		--no-button "No, never mind!" \
-		--yesno "The rest of the installation will now be totally automated, so you can sit back and relax.\\n\\nIt will take some time, but when done, you can relax even more with your complete system.\\n\\nNow just press <Let's go!> and the system will begin installation!" 13 60 || {
+	whiptail --title "Let's go ?" --yes-button "Ye" \
+		--no-button "Nah" \
+		--yesno "The rest of the installation will now be totally automated\\n\\nNow press <Ye> to begin the installation" 13 60 || {
 		clear
 		exit 1
 	}
@@ -67,7 +67,7 @@ adduserandpass() {
 	# Adds user `$name` with password $pass1.
 	whiptail --infobox "Adding user \"$name\"..." 7 50
 	useradd -m -g wheel -s /bin/zsh "$name" >/dev/null 2>&1 ||
-		usermod -a -G wheel "$name" && mkdir -p /home/"$name" && chown "$name":wheel /home/"$name" && chmod 700 /home/"$name"/
+		usermod -a -G wheel "$name" && mkdir -p /home/"$name" && chown "$name":wheel /home/"$name" && chmod 700 /home/"$name"
 	export repodir="/home/$name/.local/src"
 	mkdir -p "$repodir"
 	chown -R "$name":wheel "$(dirname "$repodir")"
@@ -85,8 +85,7 @@ installationloop() {
 	([ -f "$progsfile" ] && cp "$progsfile" /tmp/progs.csv) ||
 		curl -Ls "$progsfile" | sed '/^#/d' >/tmp/progs.csv
 	total=$(wc -l </tmp/progs.csv)
-	# aurinstalled=$(pacman -Qqm)
-	while IFS=, read -r tag program comment; do
+	while IFS=, read -r tag program addserv remserv comment; do
 		n=$((n + 1))
 		echo "$comment" | grep -q "^\".*\"$" &&
 			comment="$(echo "$comment" | sed -E "s/(^\"|\"$)//g")"
@@ -99,43 +98,14 @@ installationloop() {
 	done </tmp/progs.csv
 }
 
-putgitrepo() {
-	# Downloads a gitrepo $1 and places the files in $2 only overwriting conflicts
-	whiptail --infobox "Downloading and installing config files..." 7 60
-	[ -z "$3" ] && branch="master" || branch="$repobranch"
-	dir=$(mktemp -d)
-	[ ! -d "$2" ] && mkdir -p "$2"
-	chown "$name":wheel "$dir" "$2"
-	sudo -u "$name" git -C "$repodir" clone --depth 1 \
-		--single-branch --no-tags -q --recursive -b "$branch" \
-		--recurse-submodules "$1" "$dir"
-	sudo -u "$name" cp -rfT "$dir" "$2"
-}
-
-# variant if you do use github cli
-putghclirepo() {
-	# Downloads a gitrepo $1 and places the files in $2 only overwriting conflicts
-	whiptail --infobox "Downloading and installing config files..." 7 60
-	[ -z "$3" ] && branch="master" || branch="$repobranch"
-	dir=$(mktemp -d)
-	[ ! -d "$2" ] && mkdir -p "$2"
-	chown "$name":wheel "$dir" "$2"
-	sudo -u "$name" gh repo clone "$1" "$dir" -- \
-		--depth 1 --single-branch --no-tags -q \
-		--recurse-submodules -b "$branch"
-	sudo -u "$name" cp -rfT "$dir" "$2"
-}
-
 finalize() {
-	whiptail --title "All done!" \
-		--msgbox "Congrats! Provided there were no hidden errors, the script completed successfully and all the programs and configuration files should be in place.\\n\\n.t anon" 13 80
+	whiptail --title "All done" \
+		--msgbox "Provided there were no hidden errors, the script completed successfully and all the programs and configuration files should be in place.\\n\\n.t anon" 13 80
 }
 
 ### THE ACTUAL SCRIPT ###
 
-### This is how everything happens in an intuitive format and order.
-
-# Check if user is root on void-linux. Install whiptail.
+# Check if user is root. Install whiptail.
 xbps-install -Suy newt ||
     error "Are you sure you're running this as the root user, are on void and have an internet connection?"
 
@@ -176,31 +146,6 @@ sed -i "s/-j2/-j$(nproc)/;/^#MAKEFLAGS/s/^#//" /etc/makepkg.conf
 # the user has been created and has privileges to run sudo without a password
 # and all build dependencies are installed.
 installationloop
-
-# Schizo-paranoid mode activated
-sudo truncate -s 0 /etc/securetty
-
-cp /etc/default/grub /etc/default/grub.bak
-grep -q 'apparmor=1' /etc/default/grub || 
-	sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ apparmor=1 security=apparmor"/' /etc/default/grub
-
-# Install the dotfiles in the user's home directory, but remove .git dir and
-# other unnecessary files.
-putghclirepo "$dotfilesrepo" "/home/$name" "$repobranch"
-# rm -rf "/home/$name/.git/" "/home/$name/README.md" "/home/$name/LICENSE" "/home/$name/FUNDING.yml"
-rm -rf "/home/$name/README.md" "/home/$name/LICENSE" "/home/$name/FUNDING.yml"
-
-# Most important command! Get rid of the beep!
-rmmod pcspkr
-echo "blacklist pcspkr" >/etc/modprobe.d/nobeep.conf
-
-# Make zsh the default shell for the user.
-chsh -s /bin/zsh "$name" >/dev/null 2>&1
-sudo -u "$name" mkdir -p "/home/$name/.cache/zsh/"
-# sudo -u "$name" mkdir -p "/home/$name/.config/mpd/playlists/"
-
-# Make dash the default #!/bin/sh symlink.
-ln -sfT /bin/dash /bin/sh >/dev/null 2>&1
 
 # Cleanup
 rm -f /etc/sudoers.d/jdms-temp
