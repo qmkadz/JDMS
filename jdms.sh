@@ -133,19 +133,19 @@ preinstallmsg || error "User exited."
 
 ### The rest of the script requires no user input.
 
-for x in curl ca-certificates base-devel git ntp zsh dash; do
+for x in curl ca-certificates base-devel git ntp zsh dash socklog-void; do
 	whiptail --title "JDMS Installation" \
 		--infobox "Installing \`$x\` which is required to install and configure other programs." 8 70
 	installpkg "$x"
 done
 
+# enable socklog
+ln -s /etc/sv/socklog-unix /var/service
+ln -s /etc/sv/nanoklogd /var/service
+
 whiptail --title "JDMS Installation" \
 	--infobox "Synchronizing system time to ensure successful and secure installation of software..." 8 70
 ln -s /etc/sv/ntpd /var/service
-if ! sv -w 10 check ntpd; then
-	error "Service failed to come up"
-fi
-ntpd -q -g >/dev/null 2>&1
 
 adduserandpass || error "Error adding username and/or password."
 

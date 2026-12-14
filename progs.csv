@@ -2,7 +2,6 @@
 ,dbus,Message bus system
 ,polkit,Authorization Toolkit
 ,NetworkManager,Network Management daemon
-,socklog-void,Void Linux socklog configuration
 ,apparmor,Mandatory access control to restrict programs
 ,tlp,Advanced power management tool for Linux
 ,seatd,seat management daemon
