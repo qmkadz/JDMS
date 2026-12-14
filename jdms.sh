@@ -14,7 +14,7 @@ export TERM=ansi
 ### FUNCTIONS ###
 
 installpkg() {
-	xbps-install -Sy "$1" >/dev/null 2>&1
+	xbps-install -Sy "$1" > /dev/null 2>&1
 }
 
 error() {
@@ -66,7 +66,7 @@ preinstallmsg() {
 adduserandpass() {
 	# Adds user `$name` with password $pass1.
 	whiptail --infobox "Adding user \"$name\"..." 7 50
-	useradd -m -g wheel -s /bin/zsh "$name" >/dev/null 2>&1 ||
+	useradd -m -g wheel -s /bin/zsh "$name" > /dev/null 2>&1 ||
 		usermod -a -G wheel "$name" && mkdir -p /home/"$name" && chown "$name":wheel /home/"$name" && chmod 700 /home/"$name"
 	export repodir="/home/$name/.local/src"
 	mkdir -p "$repodir"
@@ -83,7 +83,7 @@ maininstall() {
 
 installationloop() {
 	([ -f "$progsfile" ] && cp "$progsfile" /tmp/progs.csv) ||
-		curl -Ls "$progsfile" | sed '/^#/d' >/tmp/progs.csv
+		curl -Ls "$progsfile" | sed '/^#/d' > /tmp/progs.csv
 	total=$(wc -l </tmp/progs.csv)
 	while IFS=, read -r tag program comment; do
 		n=$((n + 1))
@@ -153,7 +153,7 @@ adduserandpass || error "Error adding username and/or password."
 # in a fakeroot environment, this is required for all builds with AUR.
 trap 'rm -f /etc/sudoers.d/jdms-temp' HUP INT QUIT TERM PWR EXIT
 echo "%wheel ALL=(ALL) NOPASSWD: ALL
-Defaults:%wheel,root runcwd=*" >/etc/sudoers.d/jdms-temp
+Defaults:%wheel,root runcwd=*" > /etc/sudoers.d/jdms-temp
 
 # The command that does all the installing. Reads the progs.csv file and
 # installs each needed program the way required. Be sure to run this only after
@@ -183,12 +183,50 @@ echo "Defaults editor=/usr/bin/nvim" >/etc/sudoers.d/02-jdms-visudo-editor
 # mkdir -p /etc/sysctl.d
 # echo "kernel.dmesg_restrict = 0" > /etc/sysctl.d/dmesg.conf
 
-# set apparmor in the kernel
+# Security
+## Set apparmor in the kernel
 cp /etc/default/grub /etc/default/grub.bak
 grep -q 'apparmor=1' /etc/default/grub || 
 	sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ apparmor=1 security=apparmor"/' /etc/default/grub
 
 update-grub
+
+# This file should be kept empty so that nobody can do so login as root from a terminal
+truncate -s 0 /etc/securetty
+grep -Fq "$(printf 'auth\t\trequired\tpam_wheel.so\tuse_uid')" /etc/pam.d/su ||
+	echo -e "auth\t\trequired\tpam_wheel.so\tuse_uid" >> /etc/pam.d/su
+
+grep -Fq "$(printf 'auth\t\trequired\tpam_wheel.so\tuse_uid')" /etc/pam.d/su-l ||
+	echo -e "auth\t\trequired\tpam_wheel.so\tuse_uid" >> /etc/pam.d/su-l
+
+# Lock the root account
+passwd -l root
+
+# Deny ssh login as root
+if [ -e /etc/ssh/sshd_config ]; then
+    echo "PermitRootLogin no" >> /etc/ssh/sshd_config
+fi
+
+# Change the machine id to the whonix common machine-id
+echo "b08dfa6083e7567a1921a715000001fb" > /var/lib/dbus/machine-id
+
+# reduce the information for the attacker
+chmod 700 /boot /usr/src /lib/modules /usr/lib/modules
+
+# Kernel modules modifications
+# Disable core dumps to avoid leaking
+# sensitive information, such as passwords and encryption keys
+mkdir -p /etc/sysctl.d/
+echo "kernel.core_pattern=|/bin/false" > /etc/sysctl.d/00-disable-core-dumps.conf
+echo "vm.swappiness=1" > /etc/sysctl.d/10-swap-at-last.conf
+echo "net.ipv6.conf.all.use_tempaddr=2\nnet.ipv6.conf.default.use_tempaddr=2" > /etc/sysctl.d/20-random-ipv6.conf
+
+# Protect yourself against DMA
+# https://en.wikipedia.org/wiki/DMA_attack
+# https://mjg59.dreamwidth.org/54433.html
+grep -q 'intel_iommu=on amd_iommu=on efi=disable_early_pci_dma' /etc/default/grub || 
+	sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ intel_iommu=on amd_iommu=on efi=disable_early_pci_dma"/' /etc/default/grub
+
 
 # Cleanup
 rm -f /etc/sudoers.d/jdms-temp
