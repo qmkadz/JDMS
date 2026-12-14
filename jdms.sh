@@ -145,7 +145,7 @@ ln -s /etc/sv/nanoklogd /var/service
 
 whiptail --title "JDMS Installation" \
 	--infobox "Synchronizing system time to ensure successful and secure installation of software..." 8 70
-ln -s /etc/sv/ntpd /var/service
+ln -s /etc/sv/isc-ntpd /var/service
 
 adduserandpass || error "Error adding username and/or password."
 
