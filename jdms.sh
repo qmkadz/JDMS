@@ -75,6 +75,10 @@ adduserandpass() {
 	unset pass1 pass2
 }
 
+localinstall() {
+	echo "install $1 from a local repo based on a template" >> report
+}
+
 maininstall() {
 	# Installs all needed programs from main repo.
 	whiptail --title "JDMS Installation" --infobox "Installing \`$1\` ($n of $total).\\n\\n$2" 9 70
@@ -93,6 +97,7 @@ installationloop() {
 		# "A") aurinstall "$program" "$comment" ;;
 		# "G") gitmakeinstall "$program" "$comment" ;;
 		# "P") pipinstall "$program" "$comment" ;;
+		"L") localinstall "$program" "$comment" ;;
 		*) maininstall "$program" "$comment" ;;
 		esac
 	done </tmp/progs.csv
@@ -239,4 +244,5 @@ echo -e "net.ipv6.conf.all.use_tempaddr=2\nnet.ipv6.conf.default.use_tempaddr=2"
 rm -f /etc/sudoers.d/jdms-temp
 
 # Last message! Install complete!
+date >> report
 finalize
