@@ -201,7 +201,7 @@ grep -q 'intel_iommu=on amd_iommu=on efi=disable_early_pci_dma' /etc/default/gru
 update-grub
 
 # This file should be kept empty so that nobody can do so login as root from a terminal
-truncate -s 0 /etc/securetty
+# truncate -s 0 /etc/securetty
 grep -Fq "$(printf 'auth\t\trequired\tpam_wheel.so\tuse_uid')" /etc/pam.d/su ||
 	echo -e "auth\t\trequired\tpam_wheel.so\tuse_uid" >> /etc/pam.d/su
 

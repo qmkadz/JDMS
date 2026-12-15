@@ -15,3 +15,5 @@ Just deploy my stuff
 - [x] Make dash the default shebang shell symlink
 - [x] Remove full sudo for everyone after installing
 - [ ] Install some unavailable packages from local (a usb or a repo to add ?)
+- [ ] setup a bar
+- [ ] setup a menu
